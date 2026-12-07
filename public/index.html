@@ -14,6 +14,7 @@
     .toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:16px;margin-bottom:16px}.field{display:flex;flex-direction:column;gap:5px;min-width:220px}.field label{font-weight:650;color:var(--navy)}select,button{font:inherit;border-radius:8px;padding:10px 12px}select{border:1px solid #b9c7d2;background:white;color:var(--ink)}button{border:0;background:var(--gold);color:#24313c;font-weight:700;cursor:pointer}button:hover{filter:brightness(.96)}button:disabled{opacity:.65;cursor:wait}
     .status{margin-left:auto;color:var(--muted);font-size:13px}.status.ok{color:var(--green)}.status.error{color:var(--red)}
     .shipment-box{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 4px 14px #16324d0a}.shipment-box h2{margin:0 0 12px;color:var(--navy);font-size:17px}.shipment-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}.shipment-fields label{display:flex;flex-direction:column;gap:5px;font-weight:650;color:var(--navy)}.shipment-fields input{width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c7d2;border-radius:8px;color:var(--ink);background:#fff}.shipment-fields output{display:block;min-height:40px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#f3f6f8;font-weight:700;color:var(--navy)}.shipment-fields button{min-height:40px}.shipment-help{margin:10px 0 0;color:var(--muted);font-size:12px}
+    .production-plan{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 4px 14px #16324d0a}.production-plan h2{margin:0 0 6px;color:var(--navy);font-size:17px}.production-plan-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;margin-top:14px}.production-plan-fields label{display:flex;flex-direction:column;gap:5px;font-weight:650;color:var(--navy)}.production-plan-fields input{width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c7d2;border-radius:8px;color:var(--ink);background:#fff}.production-plan-fields button{min-height:40px}.production-plan-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}.production-plan-card{border:1px solid var(--line);border-radius:10px;background:#f7fafc;padding:14px}.production-plan-card h3{margin:0 0 8px;color:var(--navy);font-size:14px}.production-plan-card p{margin:4px 0}.production-plan-card strong{color:var(--navy)}.production-plan-status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#edf1f4;color:var(--muted);font-size:13px}.production-plan-status.ok{background:#e2f3e9;color:var(--green)}.production-plan-status.error{background:#fae6e3;color:var(--red)}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:16px}.source-card{padding:15px;display:flex;flex-direction:column;align-items:flex-start;min-height:150px}.source-card h2{margin:0 0 5px;font-size:16px;color:var(--navy)}.source-card p{margin:0 0 10px;color:var(--muted);font-size:12px;flex:1}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;background:#edf1f4;color:#53616d}.badge.ready{background:#e2f3e9;color:var(--green)}.badge.pending{background:#fff3d4;color:#775700}.badge.error{background:#fae6e3;color:var(--red)}.badge.loading{background:#e4effa;color:#21618c}.card-button{margin-top:10px;padding:7px 11px;font-size:12px}.card-button.secondary{background:#e9eef2;color:var(--navy)}
     .panel{overflow:hidden}.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.panel-head h2{font-size:17px;color:var(--navy);margin:0}.meta{color:var(--muted);font-size:12px}.table-wrap{overflow:auto;max-height:62vh}table{border-collapse:collapse;width:100%;min-width:760px;font-size:12px}th,td{padding:8px 10px;border-bottom:1px solid #e8edf1;text-align:left;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}table.centered th,table.centered td{text-align:center}th{position:sticky;top:0;background:#e9eef2;color:var(--navy);z-index:1}.plots-geolocation{white-space:normal;min-width:320px;max-width:420px;overflow:visible;text-overflow:clip;line-height:1.45}.species-alert td{background:#fde2e2;color:#9b1c1c;font-weight:650}.species-alert:hover td{background:#f8cccc}.total-row td{font-weight:700;background:#e9eef2;color:var(--navy);border-top:2px solid var(--navy)}tbody tr:hover{background:#f7fafc}.empty{padding:28px;color:var(--muted);text-align:center}.note{margin-top:14px;background:#fff9e8;border:1px solid #f1dfaa;border-radius:10px;padding:12px 14px;color:#5b4b1c;font-size:13px}.footer{margin-top:12px;color:var(--muted);font-size:12px}
     @media(max-width:650px){header{padding:18px 16px}.toolbar{align-items:stretch}.field{min-width:100%}.status{margin-left:0;width:100%}.panel-head{align-items:flex-start}}
@@ -40,6 +41,27 @@
       <button id="searchProductionButton" type="button">Generar cuadro desde RECIBO</button>
     </div>
     <p class="shipment-help">Desde la fecha indicada, toma ingresos de RECIBO hacia atrás hasta encontrar el total MCS más cercano dentro de ±50 MCS; luego agrupa por origen y producto y prorratea por departamento.</p>
+  </section>
+  <section class="production-plan" aria-label="Planificación por producción BDMT">
+    <h2>Fechas estimadas según PRODUCCIÓN BDMT</h2>
+    <p class="shipment-help">Usa únicamente filas con Type = Production. Busca el stock desde el último registro hacia atrás y luego suma la producción adicional desde el día siguiente a la fecha base, para no contar dos veces la producción de ese día.</p>
+    <div class="production-plan-fields">
+      <label for="stockActualBdmt">STOCK ACTUAL (BDMT)
+        <input id="stockActualBdmt" type="text" inputmode="decimal" placeholder="Ej.: 36.100" autocomplete="off">
+      </label>
+      <label for="margenStockBdmt">MARGEN DE STOCK (± BDMT)
+        <input id="margenStockBdmt" type="text" inputmode="decimal" value="500" autocomplete="off">
+      </label>
+      <label for="produccionAdicionalBdmt">PRODUCCIÓN ADICIONAL (BDMT)
+        <input id="produccionAdicionalBdmt" type="text" inputmode="decimal" placeholder="Ej.: 7.000" autocomplete="off">
+      </label>
+      <label for="margenAdicionalBdmt">MARGEN ADICIONAL (± BDMT)
+        <input id="margenAdicionalBdmt" type="text" inputmode="decimal" value="400" autocomplete="off">
+      </label>
+      <button id="calculateProductionDatesButton" type="button">Calcular fechas</button>
+    </div>
+    <div id="productionPlanResults" class="production-plan-results" aria-live="polite"></div>
+    <div id="productionPlanStatus" class="production-plan-status">Ingresá el stock y la producción adicional para estimar las fechas.</div>
   </section>
   <section class="toolbar" aria-label="Controles de consulta">
     <div class="field"><label for="sourceSelect">Tabla a revisar</label><select id="sourceSelect"></select></div>
@@ -156,6 +178,13 @@ const shipmentSummaryContainer = document.getElementById("shipmentSummaryContain
 const eudrTablePanel = document.getElementById("eudrTablePanel");
 const eudrTableMeta = document.getElementById("eudrTableMeta");
 const eudrTableContainer = document.getElementById("eudrTableContainer");
+const stockActualBdmtInput = document.getElementById("stockActualBdmt");
+const margenStockBdmtInput = document.getElementById("margenStockBdmt");
+const produccionAdicionalBdmtInput = document.getElementById("produccionAdicionalBdmt");
+const margenAdicionalBdmtInput = document.getElementById("margenAdicionalBdmt");
+const calculateProductionDatesButton = document.getElementById("calculateProductionDatesButton");
+const productionPlanResults = document.getElementById("productionPlanResults");
+const productionPlanStatus = document.getElementById("productionPlanStatus");
 let estados = {};
 
 function statusText(sourceKey) {
@@ -248,6 +277,99 @@ function runProduccionQuery(rows) {
   const cutoff = new Date(); cutoff.setHours(0,0,0,0); cutoff.setDate(cutoff.getDate()-180);
   const limit = cutoff.toISOString().slice(0,10);
   return rows.map(r => ({...r, Fecha:excelDateToIso(r.Fecha)})).filter(r => Number(r.Year) >= 2024 && r[" BDMT"] != null && r.Type != null && r.Fecha && r.Fecha >= limit);
+}
+function formatoFechaCorta(iso) {
+  if (!iso) return "Sin fecha";
+  const [year,month,day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+function produccionBdmtFiltrada() {
+  return (estados.produccion?.rows ?? [])
+    .filter(row => String(valorPorAlias(row,["Type"]) ?? "").trim().toLocaleLowerCase("en-US") === "production")
+    .map(row => ({
+      fecha:excelDateToIso(valorPorAlias(row,["Fecha"])),
+      bdmt:parseNumeroLocal(valorPorAlias(row,[" BDMT","BDMT"])) ?? 0
+    }))
+    .filter(item => item.fecha && item.bdmt > 0);
+}
+function encontrarAcumulado(filas, objetivo, margen) {
+  if (!filas.length) return null;
+  let suma = 0;
+  let mejor = null;
+  for (const fila of filas) {
+    suma += fila.bdmt;
+    const diferencia = suma - objetivo;
+    const candidato = {fecha:fila.fecha,acumulado:suma,diferencia,filasContadas:1};
+    if (!mejor || Math.abs(diferencia) < Math.abs(mejor.diferencia)) mejor = candidato;
+    if (suma >= objetivo - margen && suma <= objetivo + margen) {
+      if (!mejor || Math.abs(diferencia) < Math.abs(mejor.diferencia)) mejor = candidato;
+    }
+    if (suma > objetivo + margen) break;
+  }
+  return mejor ? {...mejor,dentroMargen:Math.abs(mejor.diferencia) <= margen} : null;
+}
+function agregarResultadoProduccion(titulo, resultado, objetivo, margen) {
+  const card = document.createElement("article");
+  card.className = "production-plan-card";
+  const heading = document.createElement("h3"); heading.textContent = titulo; card.append(heading);
+  if (!resultado) {
+    const p = document.createElement("p"); p.textContent = "No hay filas Production disponibles para calcular."; card.append(p);
+    productionPlanResults.append(card); return;
+  }
+  const detalles = [
+    ["Fecha estimada",formatoFechaCorta(resultado.fecha)],
+    ["BDMT acumulados",FORMATO_NUMERO.format(resultado.acumulado)],
+    ["Objetivo",FORMATO_NUMERO.format(objetivo)],
+    ["Diferencia",`${resultado.diferencia >= 0 ? "+" : "−"}${FORMATO_NUMERO.format(Math.abs(resultado.diferencia))} BDMT`],
+    ["Margen permitido",`±${FORMATO_NUMERO.format(margen)} BDMT`]
+  ];
+  for (const [label,value] of detalles) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong"); strong.textContent = `${label}: `;
+    p.append(strong,document.createTextNode(value)); card.append(p);
+  }
+  productionPlanResults.append(card);
+}
+async function calcularFechasProduccion() {
+  const stock = parseNumeroLocal(stockActualBdmtInput.value);
+  const margenStock = parseNumeroLocal(margenStockBdmtInput.value);
+  const adicional = parseNumeroLocal(produccionAdicionalBdmtInput.value);
+  const margenAdicional = parseNumeroLocal(margenAdicionalBdmtInput.value);
+  if (stock == null || stock <= 0 || margenStock == null || margenStock < 0 || adicional == null || adicional <= 0 || margenAdicional == null || margenAdicional < 0) {
+    productionPlanResults.replaceChildren();
+    productionPlanStatus.className = "production-plan-status error";
+    productionPlanStatus.textContent = "Ingresá valores positivos para el stock y la producción adicional, y márgenes iguales o mayores que cero.";
+    return;
+  }
+  calculateProductionDatesButton.disabled = true;
+  productionPlanStatus.className = "production-plan-status";
+  productionPlanStatus.textContent = "Cargando PRODUCCIÓN BDMT si todavía no está disponible…";
+  try {
+    if (!estados.produccion?.rows) await loadSource("produccion");
+    const producciones = produccionBdmtFiltrada();
+    if (!producciones.length) throw new Error("No hay registros con Type = Production, fecha y BDMT válido.");
+    const haciaAtras = [...producciones].sort((a,b) => b.fecha.localeCompare(a.fecha));
+    const stockEncontrado = encontrarAcumulado(haciaAtras,stock,margenStock);
+    if (!stockEncontrado) throw new Error("No se pudo encontrar producción para comparar con el stock ingresado.");
+    const haciaAdelante = producciones
+      .filter(item => item.fecha > stockEncontrado.fecha)
+      .sort((a,b) => a.fecha.localeCompare(b.fecha));
+    const adicionalEncontrado = encontrarAcumulado(haciaAdelante,adicional,margenAdicional);
+    productionPlanResults.replaceChildren();
+    agregarResultadoProduccion("1 · Fecha base del stock (búsqueda hacia atrás)",stockEncontrado,stock,margenStock);
+    agregarResultadoProduccion("2 · Fecha que alcanza la producción adicional",adicionalEncontrado,adicional,margenAdicional);
+    const sinMargen = !stockEncontrado.dentroMargen || !adicionalEncontrado?.dentroMargen;
+    productionPlanStatus.className = `production-plan-status ${sinMargen ? "error" : "ok"}`;
+    productionPlanStatus.textContent = sinMargen
+      ? "Se muestra el acumulado más cercano, pero uno o ambos resultados quedaron fuera del margen indicado. Revisá los valores y el período cargado de PRODUCCIÓN BDMT."
+      : `Ambas fechas quedaron dentro de sus márgenes. En la búsqueda hacia adelante se empieza el día posterior a ${formatoFechaCorta(stockEncontrado.fecha)}.`;
+  } catch (error) {
+    productionPlanResults.replaceChildren();
+    productionPlanStatus.className = "production-plan-status error";
+    productionPlanStatus.textContent = error.message || String(error);
+  } finally {
+    calculateProductionDatesButton.disabled = false;
+  }
 }
 function normalizeJsonRows(data) {
   if (Array.isArray(data)) return data;
@@ -861,6 +983,7 @@ loadButton.addEventListener("click",()=>loadSource(select.value));
 loadAllButton.addEventListener("click",loadAllSources);
 embarqueBdmtInput.addEventListener("input", actualizarTotalMcs);
 searchProductionButton.addEventListener("click", buscarProduccionEmbarque);
+calculateProductionDatesButton.addEventListener("click", calcularFechasProduccion);
 select.addEventListener("change",()=>{const key=select.value;tableTitle.textContent=FUENTES[key].nombre;tableMeta.textContent="";if(estados[key]?.rows)showSource(key);else{tableContainer.className="empty";tableContainer.textContent=FUENTES[key].detalle;setGlobal("Fuente seleccionada.");}});
 loadAllSources();
 </script>
