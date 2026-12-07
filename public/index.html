@@ -44,7 +44,7 @@
   </section>
   <section class="production-plan" aria-label="Planificación por producción BDMT">
     <h2>Fechas estimadas según PRODUCCIÓN BDMT</h2>
-    <p class="shipment-help">Usa únicamente filas con Type = Production. Busca el stock desde el último registro hacia atrás y luego suma la producción adicional desde el día siguiente a la fecha base, para no contar dos veces la producción de ese día.</p>
+    <p class="shipment-help">Usa únicamente filas con Type = Production. Busca el stock desde el último registro hacia atrás y luego suma la producción adicional desde esa misma fecha base, incluyéndola.</p>
     <div class="production-plan-fields">
       <label for="stockActualBdmt">STOCK ACTUAL (BDMT)
         <input id="stockActualBdmt" type="text" inputmode="decimal" placeholder="Ej.: 36.100" autocomplete="off">
@@ -370,7 +370,7 @@ async function calcularFechasProduccion() {
     const stockEncontrado = encontrarAcumulado(haciaAtras,stock,margenStock);
     if (!stockEncontrado) throw new Error("No se pudo encontrar producción para comparar con el stock ingresado.");
     const haciaAdelante = producciones
-      .filter(item => item.fecha > stockEncontrado.fecha)
+      .filter(item => item.fecha >= stockEncontrado.fecha)
       .sort((a,b) => a.fecha.localeCompare(b.fecha));
     const adicionalEncontrado = encontrarAcumulado(haciaAdelante,adicional,margenAdicional);
     productionPlanResults.replaceChildren();
@@ -380,7 +380,7 @@ async function calcularFechasProduccion() {
     productionPlanStatus.className = `production-plan-status ${sinMargen ? "error" : "ok"}`;
     productionPlanStatus.textContent = sinMargen
       ? "Se muestra el acumulado más cercano, pero uno o ambos resultados quedaron fuera del margen indicado. Revisá los valores y el período cargado de PRODUCCIÓN BDMT."
-      : `Ambas fechas quedaron dentro de sus márgenes. En la búsqueda hacia adelante se empieza el día posterior a ${formatoFechaCorta(stockEncontrado.fecha)}.`;
+      : `Ambas fechas quedaron dentro de sus márgenes. La búsqueda hacia adelante empieza el mismo ${formatoFechaCorta(stockEncontrado.fecha)}.`;
   } catch (error) {
     productionPlanResults.replaceChildren();
     productionPlanStatus.className = "production-plan-status error";
