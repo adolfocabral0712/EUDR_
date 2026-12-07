@@ -44,7 +44,6 @@
   </section>
   <section class="production-plan" aria-label="Planificación por producción BDMT">
     <h2>Fechas estimadas según PRODUCCIÓN BDMT</h2>
-    <p class="shipment-help">Usa únicamente filas con Type = Production. Busca el stock desde el último registro hacia atrás y luego suma la producción adicional desde esa misma fecha base, incluyéndola.</p>
     <div class="production-plan-fields">
       <label for="stockActualBdmt">STOCK ACTUAL (BDMT)
         <input id="stockActualBdmt" type="text" inputmode="decimal" placeholder="Ej.: 36.100" autocomplete="off">
@@ -52,7 +51,7 @@
       <label for="margenStockBdmt">MARGEN DE STOCK (± BDMT)
         <input id="margenStockBdmt" type="text" inputmode="decimal" value="500" autocomplete="off">
       </label>
-      <label for="produccionAdicionalBdmt">PRODUCCIÓN ADICIONAL (BDMT)
+      <label for="produccionAdicionalBdmt">CANTIDAD A EMBARCAR estimada
         <input id="produccionAdicionalBdmt" type="text" inputmode="decimal" placeholder="Ej.: 7.000" autocomplete="off">
       </label>
       <label for="margenAdicionalBdmt">MARGEN ADICIONAL (± BDMT)
@@ -375,7 +374,7 @@ async function calcularFechasProduccion() {
     const adicionalEncontrado = encontrarAcumulado(haciaAdelante,adicional,margenAdicional);
     productionPlanResults.replaceChildren();
     agregarResultadoProduccion("1 · Fecha base del stock (búsqueda hacia atrás)",stockEncontrado,stock,margenStock);
-    agregarResultadoProduccion("2 · Fecha que alcanza la producción adicional",adicionalEncontrado,adicional,margenAdicional);
+    agregarResultadoProduccion("Fecha a usar para CANTIDAD CUMPLIDA",adicionalEncontrado,adicional,margenAdicional);
     const sinMargen = !stockEncontrado.dentroMargen || !adicionalEncontrado?.dentroMargen;
     productionPlanStatus.className = `production-plan-status ${sinMargen ? "error" : "ok"}`;
     productionPlanStatus.textContent = sinMargen
