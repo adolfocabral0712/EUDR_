@@ -46,7 +46,7 @@
     <h2>Fechas estimadas según PRODUCCIÓN BDMT</h2>
     <div class="production-plan-fields">
       <label for="stockActualBdmt">STOCK ACTUAL (BDMT)
-        <input id="stockActualBdmt" type="text" inputmode="decimal" placeholder="Ej.: 36.100" autocomplete="off">
+        <input id="stockActualBdmt" type="text" inputmode="decimal" placeholder="Se completa desde BDMT Stock" autocomplete="off">
       </label>
       <label for="margenStockBdmt">MARGEN DE STOCK (± BDMT)
         <input id="margenStockBdmt" type="text" inputmode="decimal" value="500" autocomplete="off">
@@ -281,6 +281,16 @@ function runProduccionQuery(rows) {
   const cutoff = new Date(); cutoff.setHours(0,0,0,0); cutoff.setDate(cutoff.getDate()-180);
   const limit = cutoff.toISOString().slice(0,10);
   return rows.map(r => ({...r, Fecha:excelDateToIso(r.Fecha)})).filter(r => Number(r.Year) >= 2024 && r[" BDMT"] != null && r.Type != null && r.Fecha && r.Fecha >= limit);
+}
+function actualizarStockDesdeProduccion(rows) {
+  let ultimo = null;
+  for (const row of rows ?? []) {
+    const fecha = excelDateToIso(valorPorAlias(row,["Fecha"]));
+    const stock = parseNumeroLocal(valorPorAlias(row,["BDMT Stock"]));
+    if (!fecha || stock == null) continue;
+    if (!ultimo || fecha >= ultimo.fecha) ultimo = {fecha,stock};
+  }
+  if (ultimo) stockActualBdmtInput.value = FORMATO_NUMERO.format(ultimo.stock);
 }
 function formatoFechaCorta(iso) {
   if (!iso) return "Sin fecha";
@@ -553,7 +563,9 @@ async function loadSource(key, force=false) {
         tableMeta.textContent = "JSON recibido · estructura sin transformar · vista completa";
       }
     }
-    estados[key] = {rows}; renderSourceList(); tableMeta.textContent = f.detalle; renderTable(rows, key); setGlobal(`${f.nombre}: ${rows.length.toLocaleString("es-UY")} filas cargadas.`,"ok");
+    estados[key] = {rows};
+    if (key === "produccion") actualizarStockDesdeProduccion(rows);
+    renderSourceList(); tableMeta.textContent = f.detalle; renderTable(rows, key); setGlobal(`${f.nombre}: ${rows.length.toLocaleString("es-UY")} filas cargadas.`,"ok");
   } catch (err) {
     estados[key] = {error:String(err)}; renderSourceList(); tableContainer.className = "empty";
     const details = document.createElement("div"); details.textContent = `No se pudo leer la fuente. ${err.message || err}`; tableContainer.append(details);
