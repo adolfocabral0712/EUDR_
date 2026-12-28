@@ -772,7 +772,7 @@ function renderEudrTable(summaryRows, receiptRows) {
 
     return {
       "Forest Name":forestName,
-      "ESPECIE":row.ESPECIE,
+      "SPECIES":row.ESPECIE,
       "Quantity":row["BDMT PRORRATEADOS"],
       "(Unit)":"BDMT",
       "Claim FM/CoC":claim,
@@ -797,7 +797,7 @@ function renderEudrTable(summaryRows, receiptRows) {
   const table=document.createElement("table"); table.className="centered"; table.style.minWidth="1500px";
   const thead=document.createElement("thead");
   const groupRow=document.createElement("tr");
-  for (const label of ["Forest Name","SPECIE","Quantity","(Unit)","Claim FM/CoC","Plots Geolocation"]) {
+  for (const label of ["Forest Name","SPECIES","Quantity","(Unit)","Claim FM/CoC","Plots Geolocation"]) {
     const th=document.createElement("th"); th.textContent=label; th.rowSpan=2; groupRow.append(th);
   }
   const harvesting=document.createElement("th"); harvesting.textContent="Harvesting"; harvesting.colSpan=3; groupRow.append(harvesting);
@@ -811,7 +811,7 @@ function renderEudrTable(summaryRows, receiptRows) {
   thead.append(groupRow,detailRow); table.append(thead);
   const tbody=document.createElement("tbody");
   rows.forEach(row => {
-    const especieNormalizada=normalizarValorClave(row.ESPECIE);
+    const especieNormalizada=normalizarValorClave(row.SPECIES);
     const especiePermitida=["globulus","glo","smithii","smi","simithii"].includes(especieNormalizada);
     const tr=document.createElement("tr");
     if (especieNormalizada && !especiePermitida) {
@@ -845,7 +845,23 @@ function renderEudrTable(summaryRows, receiptRows) {
     else if (key === "Quantity") td.textContent=formatearNumeroLocal(totalQuantity);
     totalRow.append(td);
   }
-  const tfoot=document.createElement("tfoot"); tfoot.append(totalRow);
+  // Suma las cantidades redondeadas a dos decimales tal como se muestran.
+  const totalCentesimas = rows.reduce((sum,row) => {
+    const value = parseNumeroLocal(row.Quantity) ?? 0;
+    const parts = FORMATO_NUMERO.formatToParts(value);
+    const integer = parts.filter(p => p.type === "integer").map(p => p.value).join("");
+    const fraction = parts.find(p => p.type === "fraction")?.value ?? "00";
+    const sign = parts.some(p => p.type === "minusSign") ? -1 : 1;
+    return sum + sign * (Number(integer) * 100 + Number(fraction));
+  },0);
+  const verifyRow=document.createElement("tr"); verifyRow.className="total-row";
+  for (const key of Object.keys(rows[0])) {
+    const td=document.createElement("td");
+    if (key === "Forest Name") td.textContent="TOTAL VERIFICA DECIMALES";
+    else if (key === "Quantity") td.textContent=formatearNumeroLocal(totalCentesimas / 100);
+    verifyRow.append(td);
+  }
+  const tfoot=document.createElement("tfoot"); tfoot.append(totalRow,verifyRow);
   table.append(tbody,tfoot); wrap.append(table); eudrTableContainer.className=""; eudrTableContainer.replaceChildren(wrap);
 }
 function renderShipmentSummary(rows, targetMcs, totalBdmt, fechaLimite) {
