@@ -51,6 +51,9 @@
     .aviso-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
     .aviso-secundario{background:var(--bg);color:var(--ink)}
     .aviso-secundario:hover{background:var(--line)}
+    .validacion-distribucion-ok td,.validacion-distribucion-error td{padding:10px 14px;text-align:center;font-weight:700;white-space:normal}
+    .validacion-distribucion-ok td{background:#E2F3E9;color:#27633C;border-top:2px solid #27633C}
+    .validacion-distribucion-error td{background:#FAE6E3;color:#A32922;border-top:2px solid #A32922}
   </style>
 </head>
 <body>
@@ -910,7 +913,23 @@ function renderEudrTable(summaryRows, receiptRows) {
     else if (key === "Quantity") td.textContent=formatearNumeroLocal(totalCentesimas / 100);
     verifyRow.append(td);
   }
-  const tfoot=document.createElement("tfoot"); tfoot.append(totalRow,verifyRow);
+  // Comparar los dos totales a la precisión que se muestra en la tabla.
+  const partesTotal = FORMATO_NUMERO.formatToParts(totalQuantity);
+  const enteroTotal = Number(partesTotal.filter(p => p.type === "integer").map(p => p.value).join(""));
+  const decimalTotal = Number(partesTotal.find(p => p.type === "fraction")?.value ?? "00");
+  const signoTotal = partesTotal.some(p => p.type === "minusSign") ? -1 : 1;
+  const diferenciaCentesimas = signoTotal * (enteroTotal * 100 + decimalTotal) - totalCentesimas;
+  const distribucionCorrecta = diferenciaCentesimas === 0;
+  const validacionRow = document.createElement("tr");
+  validacionRow.className = distribucionCorrecta ? "validacion-distribucion-ok" : "validacion-distribucion-error";
+  const mensajeValidacion = document.createElement("td");
+  mensajeValidacion.colSpan = Object.keys(rows[0]).length;
+  mensajeValidacion.setAttribute("role","status");
+  mensajeValidacion.textContent = distribucionCorrecta
+    ? "OK la distribución"
+    : `Se debe ajustar manualmente. Diferencia (TOTAL − TOTAL VERIFICA DECIMALES) ${diferenciaCentesimas > 0 ? "+" : "−"}${FORMATO_NUMERO.format(Math.abs(diferenciaCentesimas) / 100)} BDMT.`;
+  validacionRow.append(mensajeValidacion);
+  const tfoot=document.createElement("tfoot"); tfoot.append(totalRow,verifyRow,validacionRow);
   table.append(tbody,tfoot); wrap.append(table); eudrTableContainer.className=""; eudrTableContainer.replaceChildren(wrap);
 }
 function renderShipmentSummary(rows, targetMcs, totalBdmt, fechaLimite) {
