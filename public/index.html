@@ -45,6 +45,12 @@
     .species-alert:hover td{background:#F7D4CF}
     .note{border-color:var(--fas-light)}
     .card-button.secondary{background:var(--bg);color:var(--fas-dark)}
+    #avisoCuadroEudr{max-width:min(440px,90vw);border:1px solid var(--line);border-top:5px solid var(--fas-orange);border-radius:14px;padding:22px;color:var(--ink);background:var(--white);box-shadow:0 12px 36px #1F1F1F40}
+    #avisoCuadroEudr::backdrop{background:#1F1F1F70}
+    #avisoCuadroEudr h2{margin:0;color:var(--fas-orange)}
+    .aviso-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .aviso-secundario{background:var(--bg);color:var(--ink)}
+    .aviso-secundario:hover{background:var(--line)}
   </style>
 </head>
 <body>
@@ -62,7 +68,7 @@
       <label for="margenStockBdmt">MARGEN DE STOCK (± BDMT)
         <input id="margenStockBdmt" type="text" inputmode="decimal" value="500" autocomplete="off">
       </label>
-      <label for="produccionAdicionalBdmt">CANTIDAD A EMBARCAR estimada
+      <label for="produccionAdicionalBdmt">CANTIDAD A EMBARCAR
         <input id="produccionAdicionalBdmt" type="text" inputmode="decimal" placeholder="Ej.: 7.000" autocomplete="off">
       </label>
       <label for="margenAdicionalBdmt">MARGEN ADICIONAL (± BDMT)
@@ -71,7 +77,7 @@
       <button id="calculateProductionDatesButton" type="button">Calcular fechas</button>
     </div>
     <div id="productionPlanResults" class="production-plan-results" aria-live="polite"></div>
-    <div id="productionPlanStatus" class="production-plan-status">Ingresá el stock y lo estimado a embarcar para estimar las fechas.</div>
+    <div id="productionPlanStatus" class="production-plan-status">Ingresar la cantidad a embarcar para estimar las fechas.</div>
   </section>
   <section class="shipment-box" aria-label="Datos del embarque">
     <h2>Datos del embarque</h2>
@@ -110,6 +116,15 @@
   </section>
   <div class="note"><strong>Cuadro:</strong> se arma con los ingresos seleccionados de RECIBO y distribuye los MCS y el BDMT del embarque por origen, especie y departamento.</div>
   <div class="footer">Las consultas con una ruta local de Windows quedan pendientes hasta disponer de un enlace compartido accesible desde la web.</div>
+  <dialog id="avisoCuadroEudr" aria-labelledby="tituloAvisoEudr">
+    <h2 id="tituloAvisoEudr">Cuadro EUDR generado</h2>
+    <p>Se ejecutó Generar cuadro desde RECIBO. El cuadro EUDR por predio y especie está al final de la página para revisar.</p>
+    <div class="aviso-acciones">
+      <button type="button" id="verCuadroEudr">Ir al cuadro EUDR</button>
+      <button type="button" id="cerrarAvisoEudr" class="aviso-secundario">Cerrar</button>
+    </div>
+  </dialog>
+  <p id="estadoCuadroAutomatico" class="shipment-help" role="status" aria-live="polite"></p>
 </main>
 <script>
 // Mantener estos enlaces estables: actualizar el contenido del archivo en Dropbox sin cambiar el enlace compartido.
@@ -414,6 +429,7 @@ async function calcularFechasProduccion() {
       embarqueBdmtInput.value = FORMATO_NUMERO.format(adicional);
       fechaCumplidaInput.value = adicionalEncontrado.fecha;
       actualizarTotalMcs();
+      programarCuadroAutomatico();
     }
     productionPlanResults.replaceChildren();
     agregarResultadoProduccion("1 · Fecha base del stock (búsqueda hacia atrás)",stockEncontrado,stock,margenStock);
@@ -1005,6 +1021,55 @@ function renderShipmentSummary(rows, targetMcs, totalBdmt, fechaLimite) {
   table.append(tbody,tfoot); wrap.append(table); shipmentSummaryContainer.className=""; shipmentSummaryContainer.replaceChildren(wrap);
   renderEudrTable(filasCuadro,rows);
 }
+const avisoCuadroEudr = document.getElementById("avisoCuadroEudr");
+const estadoCuadroAutomatico = document.getElementById("estadoCuadroAutomatico");
+let temporizadorCuadro = null;
+let cuadroEnProceso = false;
+let ultimaClaveCuadro = "";
+function claveDatosEmbarque() {
+  const cantidad = parseNumeroLocal(embarqueBdmtInput.value);
+  return cantidad > 0 && fechaCumplidaInput.value
+    ? JSON.stringify([cantidad,fechaCumplidaInput.value]) : "";
+}
+function programarCuadroAutomatico() {
+  clearTimeout(temporizadorCuadro);
+  const clave = claveDatosEmbarque();
+  if (!clave || clave === ultimaClaveCuadro) return;
+  temporizadorCuadro = setTimeout(() => ejecutarCuadroEudr(true),350);
+}
+async function asegurarFuenteCuadro(key) {
+  while (estados[key]?.loading) await new Promise(resolve => setTimeout(resolve,200));
+  if (!estados[key]?.rows) await loadSource(key);
+  if (!estados[key]?.rows) throw new Error(`No se pudo cargar ${FUENTES[key].nombre}.`);
+}
+function mostrarAvisoCuadroEudr() {
+  if (!avisoCuadroEudr.open) avisoCuadroEudr.showModal();
+}
+async function ejecutarCuadroEudr(automatico=false) {
+  if (cuadroEnProceso) return;
+  const clave = claveDatosEmbarque();
+  if (automatico && (!clave || clave === ultimaClaveCuadro)) return;
+  cuadroEnProceso = true;
+  searchProductionButton.disabled = true;
+  estadoCuadroAutomatico.textContent = "Generando cuadro desde RECIBO…";
+  try {
+    const generado = await buscarProduccionEmbarque();
+    if (generado) {
+      ultimaClaveCuadro = clave;
+      estadoCuadroAutomatico.textContent = "Cuadro EUDR generado. Está al final de la página.";
+      mostrarAvisoCuadroEudr();
+    } else {
+      estadoCuadroAutomatico.textContent = "No se generó el cuadro EUDR. Revisá los datos y el estado de las fuentes.";
+    }
+  } catch (error) {
+    estadoCuadroAutomatico.textContent = error.message || String(error);
+    setGlobal(estadoCuadroAutomatico.textContent,"error");
+  } finally {
+    cuadroEnProceso = false;
+    searchProductionButton.disabled = false;
+    if (claveDatosEmbarque() !== clave) programarCuadroAutomatico();
+  }
+}
 async function buscarProduccionEmbarque() {
   const objetivoBdmt = parseNumeroLocal(embarqueBdmtInput.value);
   const fechaLimite = fechaCumplidaInput.value;
@@ -1018,12 +1083,9 @@ async function buscarProduccionEmbarque() {
     fechaCumplidaInput.focus();
     return;
   }
-  if (!estados.recibo?.rows) await loadSource("recibo");
-  if (!estados.recibo?.rows) return;
-  if (!estados.porcentaje?.rows) await loadSource("porcentaje");
-  if (!estados.origenes?.rows) await loadSource("origenes");
-  if (!estados.padrones?.rows) await loadSource("padrones");
-  if (!estados.pilas?.rows) await loadSource("pilas");
+  for (const key of ["recibo","padrones","porcentaje","origenes","pilas"]) {
+    await asegurarFuenteCuadro(key);
+  }
   const disponibles = estados.recibo.rows
     .map(row => ({row,fecha:excelDateToIso(valorPorAlias(row,["FechaRto"]))}))
     .filter(item => item.fecha && item.fecha <= fechaLimite && parseNumeroLocal(valorPorAlias(item.row,["Metros Cubicos","metros_cubicos","MCS"])) > 0)
@@ -1046,8 +1108,9 @@ async function buscarProduccionEmbarque() {
     shipmentSummaryMeta.textContent = "";
     shipmentSummaryContainer.className = "empty";
     shipmentSummaryContainer.textContent = "No se encontraron ingresos en RECIBO hasta la fecha indicada.";
+    eudrTablePanel.style.display = "none";
     setGlobal("No se encontraron ingresos para esa fecha.", "error");
-    return;
+    return false;
   }
   select.value = "recibo";
   tableTitle.textContent = "RECIBO · INGRESOS CONSIDERADOS";
@@ -1055,12 +1118,22 @@ async function buscarProduccionEmbarque() {
   renderTable(seleccion,"recibo");
   renderShipmentSummary(seleccion,objetivoMcs,objetivoBdmt,fechaLimite);
   setGlobal(`Cuadro generado: ${seleccion.length.toLocaleString("es-UY")} ingresos de RECIBO · ${FORMATO_NUMERO.format(seleccion.reduce((sum,row)=>sum+(parseNumeroLocal(valorPorAlias(row,["Metros Cubicos","metros_cubicos","MCS"]))??0),0))} MCS.`, "ok");
+  return true;
 }
 renderSourceList();
 loadButton.addEventListener("click",()=>loadSource(select.value));
 loadAllButton.addEventListener("click",loadAllSources);
 embarqueBdmtInput.addEventListener("input", actualizarTotalMcs);
-searchProductionButton.addEventListener("click", buscarProduccionEmbarque);
+searchProductionButton.addEventListener("click", () => ejecutarCuadroEudr());
+embarqueBdmtInput.addEventListener("change", programarCuadroAutomatico);
+fechaCumplidaInput.addEventListener("change", programarCuadroAutomatico);
+document.getElementById("cerrarAvisoEudr").addEventListener("click", () => avisoCuadroEudr.close());
+document.getElementById("verCuadroEudr").addEventListener("click", () => {
+  avisoCuadroEudr.close();
+  eudrTablePanel.scrollIntoView({behavior:"smooth",block:"start"});
+  eudrTablePanel.setAttribute("tabindex","-1");
+  eudrTablePanel.focus({preventScroll:true});
+});
 calculateProductionDatesButton.addEventListener("click", calcularFechasProduccion);
 select.addEventListener("change",()=>{const key=select.value;tableTitle.textContent=FUENTES[key].nombre;tableMeta.textContent="";if(estados[key]?.rows)showSource(key);else{tableContainer.className="empty";tableContainer.textContent=FUENTES[key].detalle;setGlobal("Fuente seleccionada.");}});
 loadAllSources();
