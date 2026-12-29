@@ -409,6 +409,12 @@ async function calcularFechasProduccion() {
       .filter(item => item.fecha >= stockEncontrado.fecha)
       .sort((a,b) => a.fecha.localeCompare(b.fecha));
     const adicionalEncontrado = encontrarAcumulado(haciaAdelante,adicional,margenAdicional);
+    // Completar el embarque cuando ambas fechas estén dentro del margen.
+    if (stockEncontrado.dentroMargen && adicionalEncontrado?.dentroMargen) {
+      embarqueBdmtInput.value = FORMATO_NUMERO.format(adicional);
+      fechaCumplidaInput.value = adicionalEncontrado.fecha;
+      actualizarTotalMcs();
+    }
     productionPlanResults.replaceChildren();
     agregarResultadoProduccion("1 · Fecha base del stock (búsqueda hacia atrás)",stockEncontrado,stock,margenStock);
     agregarResultadoProduccion("Fecha a usar para CANTIDAD CUMPLIDA",adicionalEncontrado,adicional,margenAdicional);
@@ -416,7 +422,7 @@ async function calcularFechasProduccion() {
     productionPlanStatus.className = `production-plan-status ${sinMargen ? "error" : "ok"}`;
     productionPlanStatus.textContent = sinMargen
       ? "Se muestra el acumulado más cercano, pero uno o ambos resultados quedaron fuera del margen indicado. Revisá los valores y el período cargado de PRODUCCIÓN BDMT."
-      : `Ambas fechas quedaron dentro de sus márgenes. La búsqueda hacia adelante empieza el mismo ${formatoFechaCorta(stockEncontrado.fecha)}.`;
+      : `Datos del embarque completados. Podés generar el cuadro desde RECIBO. La búsqueda empieza el mismo ${formatoFechaCorta(stockEncontrado.fecha)}.`;
   } catch (error) {
     productionPlanResults.replaceChildren();
     productionPlanStatus.className = "production-plan-status error";
