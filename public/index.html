@@ -53,22 +53,6 @@
   <p>FAS · Exploración de fuentes y consultas Power Query</p>
 </header>
 <main>
-  <section class="shipment-box" aria-label="Datos del embarque">
-    <h2>Datos del embarque</h2>
-    <div class="shipment-fields">
-      <label for="embarqueBdmt">EMBARQUE BDMT
-        <input id="embarqueBdmt" type="text" inputmode="decimal" placeholder="Ej.: 7.613,81" autocomplete="off">
-      </label>
-      <label for="fechaCumplida">FECHA PRODUCCIÓN CANTIDAD CUMPLIDA
-        <input id="fechaCumplida" type="date">
-      </label>
-      <label>TOTAL MCS (BDMT / 0,6)
-        <output id="totalMcs">—</output>
-      </label>
-      <button id="searchProductionButton" type="button">Generar cuadro desde RECIBO</button>
-    </div>
-    <p class="shipment-help">Desde la fecha indicada, toma ingresos de RECIBO hacia atrás hasta encontrar el total MCS más cercano dentro de ±50 MCS; luego agrupa por origen y producto y prorratea por departamento.</p>
-  </section>
   <section class="production-plan" aria-label="Planificación por producción BDMT">
     <h2>Fechas estimadas según PRODUCCIÓN BDMT</h2>
     <div class="production-plan-fields">
@@ -88,6 +72,22 @@
     </div>
     <div id="productionPlanResults" class="production-plan-results" aria-live="polite"></div>
     <div id="productionPlanStatus" class="production-plan-status">Ingresá el stock y lo estimado a embarcar para estimar las fechas.</div>
+  </section>
+  <section class="shipment-box" aria-label="Datos del embarque">
+    <h2>Datos del embarque</h2>
+    <div class="shipment-fields">
+      <label for="embarqueBdmt">EMBARQUE BDMT
+        <input id="embarqueBdmt" type="text" inputmode="decimal" placeholder="Ej.: 7.613,81" autocomplete="off">
+      </label>
+      <label for="fechaCumplida">FECHA PRODUCCIÓN CANTIDAD CUMPLIDA
+        <input id="fechaCumplida" type="date">
+      </label>
+      <label>TOTAL MCS (BDMT / 0,6)
+        <output id="totalMcs">—</output>
+      </label>
+      <button id="searchProductionButton" type="button">Generar cuadro desde RECIBO</button>
+    </div>
+    <p class="shipment-help">Desde la fecha indicada, toma ingresos de RECIBO hacia atrás hasta encontrar el total MCS más cercano dentro de ±50 MCS; luego agrupa por origen y producto y prorratea por departamento.</p>
   </section>
   <section class="toolbar" aria-label="Controles de consulta">
     <div class="field"><label for="sourceSelect">Tabla a revisar</label><select id="sourceSelect"></select></div>
